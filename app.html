@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InstaWin · Instagram giveaway picker</title>
+<meta name="description" content="InstaWin is a free Instagram giveaway picker. Set the entry rules, load the comments, likes and followers, draw random winners with an animation and save the draw as a video for your post or story.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--field:light-dark(#f5f5f5,#1a1a1a);--red:#e4002b;--ok:light-dark(#0a7a3d,#4cc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+header{border-top:10px solid var(--ink);padding:22px 20px 18px;max-width:1280px;margin:0 auto}
+.brand{margin:0 0 10px!important;font-weight:800;font-stretch:112%;font-size:20px}.brand a{color:var(--ink);text-decoration:none}.brand span{color:var(--red)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+header p,.brand{margin:8px 0 0;color:var(--grey);max-width:68ch}
+main{max-width:1280px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) minmax(0,460px)}aside{position:sticky;top:16px;align-self:start}}
+section{border-top:3px solid var(--ink);padding:14px 0 22px}
+h2{font-size:24px;line-height:1.1;margin:0 0 4px;font-weight:800;font-stretch:112%}
+.sub{color:var(--grey);margin:0 0 14px;font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input[type=text],input[type=url],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid transparent;border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:14px}
+.checks{display:grid;gap:2px;margin:4px 0 14px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:500;font-size:16px;margin:0}
+.check:hover{background:var(--field)}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.check small{display:block;color:var(--grey);font-size:13px;font-weight:400}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inline input[type=number]{width:90px}
+button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.dark{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.howto{background:var(--field);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.howto ol{margin:6px 0 0;padding-left:22px}.howto li{margin:4px 0}
+.bm{display:inline-flex;padding:8px 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;cursor:grab}
+details{margin:12px 0}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:2px;margin:16px 0;background:var(--line);border:2px solid var(--line)}
+.stats div{background:var(--bg);padding:10px 12px}
+.stats b{display:block;font-size:34px;line-height:1.05;font-weight:800;font-stretch:112%}
+.stats span{font-size:13px;color:var(--grey)}
+.stats .hi b{color:var(--red)}
+.warn{border-left:4px solid var(--red);padding:8px 12px;margin:8px 0;background:var(--field);font-size:15px}
+.note{font-size:13px;color:var(--grey)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--grey);font-weight:600}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--red);font-weight:700}
+.tablewrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tools input[type=text]{max-width:260px}
+aside{border-top:3px solid var(--ink);padding-top:14px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:0 0 12px}
+.seg button{flex:1;border:0;border-radius:0;min-height:40px;padding:6px 8px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{display:flex;justify-content:center;background:var(--field);border-radius:10px;padding:12px}
+canvas#cv{display:block;width:auto;max-width:100%;max-height:64vh;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.drawbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.drawbar .primary{flex:1 1 180px;font-size:18px}
+.winners{margin:10px 0;padding:0;list-style:none;counter-reset:w}
+.winners li{counter-increment:w;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:18px;display:flex;gap:10px}
+.winners li::before{content:counter(w);color:var(--red);font-weight:800;min-width:1.4em}
+.winners li small{font-weight:400;color:var(--grey);font-size:14px;display:block}
+.vids{display:grid;gap:8px;margin-top:8px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 2px}.prog i{display:block;height:100%;width:0;background:var(--red)}
+video{width:100%;max-height:50vh;border-radius:8px;background:#000;margin-top:8px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{min-height:44px;padding:6px 12px;font-size:14px;border-width:2px}
+.swatches button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+.swatches i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="brand"><a href="./">Insta<span>Win</span></a></p>
+  <h1>Giveaway draw</h1>
+  <p>Load the comments, likes and followers for your Instagram post, set the entry rules, draw the winners live, and save the draw as a video for your feed or story.</p>
+</header>
+
+<main>
+<div>
+  <section id="s-rules">
+    <h2>Post and rules</h2>
+    <p class="sub">Who can win, and how many winners to draw.</p>
+    <div class="row">
+      <div style="grid-column:1/-1"><label for="url">Instagram post link</label><input type="url" id="url" placeholder="https://www.instagram.com/p/…" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="title">Giveaway title (shown in the video)</label><input type="text" id="title" value="Giveaway" placeholder="e.g. Summer giveaway"></div>
+      <div><label for="prize">Prize</label><input type="text" id="prize" value="" placeholder="e.g. A $100 gift card"></div>
+    </div>
+    <label>Entry requirements</label>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="rFollow" checked><span>Follows the account<small>Checked against the account's followers list</small></span></label>
+      <label class="check"><input type="checkbox" id="rLike" checked><span>Liked the post</span></label>
+      <label class="check"><input type="checkbox" id="rComment" checked><span>Commented on the post</span></label>
+      <label class="check"><input type="checkbox" id="rDup" checked><span>Count each person once<small>Whether they commented or tagged once or 100 times, they get one entry. Untick to give one entry per comment.</small></span></label>
+      <label class="check"><input type="checkbox" id="rReplies" checked><span>Count replies to comments as comments</span></label>
+    </div>
+    <div class="row">
+      <div><label for="minTags">Friends tagged per comment (0 = no rule)</label><input type="number" id="minTags" min="0" max="20" value="0"></div>
+      <div><label for="nWin">Number of winners</label><input type="number" id="nWin" min="1" max="50" value="1"></div>
+      <div><label for="nBackup">Backup winners (not in the video)</label><input type="number" id="nBackup" min="0" max="20" value="0"></div>
+    </div>
+    <div class="row">
+      <div style="grid-column:1/-1"><label for="exclude">Never pick these accounts (your own accounts, staff, one per line)</label><textarea id="exclude" style="min-height:70px" placeholder="@yourstaffaccount"></textarea><p class="note">The post's own account is always left out.</p></div>
+    </div>
+  </section>
+
+  <section id="s-load">
+    <h2>Load entries</h2>
+    <p class="sub">Instagram doesn't let other websites read likes or followers, so a small collector runs in your own browser, on the post, while you're logged in as the account. Nothing is sent anywhere else.</p>
+    <div class="howto">
+      <b>One-time setup:</b> drag this button to your browser's bookmarks bar.
+      <p style="margin:10px 0"><a class="bm" id="bm" href="#">InstaWin collector</a></p>
+      <b>Each giveaway:</b>
+      <ol>
+        <li>On a computer, open the post on instagram.com, logged in as the account that posted it.</li>
+        <li>Click the <b>InstaWin collector</b> bookmark, then <b>Start collecting</b>. A box in the corner shows progress.</li>
+        <li>When it finishes, click <b>Copy results</b>, come back here and paste below.</li>
+      </ol>
+      <details>
+        <summary>Bookmark doesn't work? Use the console instead</summary>
+        <p class="note" style="margin-top:0">On the post page press F12 (or Cmd+Option+J on a Mac), open the Console tab, paste the script and press Enter. Chrome may ask you to type <code>allow pasting</code> first.</p>
+        <button type="button" id="copyScript">Copy collector script</button> <span id="copyMsg" class="note"></span>
+      </details>
+    </div>
+    <label for="paste">Paste collected results</label>
+    <textarea id="paste" placeholder='{"tool":"instawin", …}'></textarea>
+    <details id="manual">
+      <summary>No collector? Paste lists yourself</summary>
+      <div class="row">
+        <div style="grid-column:1/-1"><label for="mComments">Comments, one per line: username, then the comment</label><textarea id="mComments" placeholder="jane.doe Love this! @friend1 @friend2"></textarea></div>
+        <div><label for="mLikes">Usernames who liked the post</label><textarea id="mLikes" placeholder="jane.doe"></textarea></div>
+        <div><label for="mFollows">Usernames who follow the account</label><textarea id="mFollows" placeholder="jane.doe"></textarea></div>
+      </div>
+    </details>
+    <div class="btns"><button type="button" class="dark" id="gen">Generate entries</button><button type="button" id="demo">Try with sample data</button></div>
+    <div id="out"></div>
+  </section>
+</div>
+
+<aside>
+  <h2>Draw</h2>
+  <div class="seg" role="group" aria-label="Video format">
+    <button type="button" data-f="post" aria-pressed="true">Post 4:5</button>
+    <button type="button" data-f="story" aria-pressed="false">Story 9:16</button>
+    <button type="button" data-f="square" aria-pressed="false">Square 1:1</button>
+  </div>
+  <div class="stage"><canvas id="cv" width="540" height="675" aria-label="Draw animation preview"></canvas></div>
+  <div class="drawbar">
+    <button type="button" class="primary" id="start" disabled>Start draw</button>
+    <button type="button" id="replay" class="hide">Replay</button>
+  </div>
+  <p class="note" id="drawNote">Generate entries first. The winners are picked at random the moment you press Start draw.</p>
+  <div id="result" class="hide">
+    <h2 style="font-size:20px;margin-top:6px">Winners</h2>
+    <ol class="winners" id="wList"></ol>
+    <div id="bWrap" class="hide"><b>Backup winners</b><ol class="winners" id="bList"></ol></div>
+    <div class="btns"><button type="button" id="copyWin">Copy winners</button></div>
+    <h2 style="font-size:20px;margin-top:18px">Save the draw as a video</h2>
+    <p class="note" style="margin-top:0">MP4, 1080 px wide, 30 fps, no sound. Shows the same draw you just watched.</p>
+    <div class="vids">
+      <button type="button" class="dark" data-v="post">Download post video (4:5)</button>
+      <button type="button" class="dark" data-v="story">Download story video (9:16)</button>
+      <button type="button" data-v="square">Download square video (1:1)</button>
+    </div>
+    <div id="vidStatus" class="hide"><div class="prog"><i id="vidBar"></i></div><p class="note" id="vidMsg"></p></div>
+    <video id="vid" class="hide" controls playsinline muted></video>
+  </div>
+  <h2 style="font-size:20px;margin-top:22px">Video look</h2>
+  <div class="swatches" id="themes"></div>
+  <div style="margin-top:12px"><label for="logo">Logo (optional, shown at the top)</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div>
+</aside>
+</main>
+
+<script type="text/plain" id="collector">
+(async () => {
+  if (window.__instawin) return; window.__instawin = 1;
+  const el = (t, css, txt) => { const e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+  const box = el('div', 'position:fixed;z-index:2147483647;top:16px;right:16px;width:370px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#111;border:3px solid #111;border-radius:12px;padding:16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)');
+  const x = el('button', 'position:absolute;top:6px;right:8px;border:0;background:none;font-size:22px;cursor:pointer;color:#111', '\u00d7');
+  x.onclick = () => { stop = true; box.remove(); window.__instawin = 0; };
+  const msg = el('div', 'margin:6px 0 10px');
+  box.append(el('div', 'font-weight:800;font-size:16px', 'InstaWin collector'), x, msg);
+  document.body.append(box);
+  let stop = false;
+  const say = t => { msg.textContent = t; };
+  const m = location.pathname.match(/\/(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/);
+  if (!m) { say('Open the giveaway post on instagram.com first (the address contains /p/ or /reel/), then click the bookmark again.'); window.__instawin = 0; return; }
+  const code = m[1];
+  say('Post ' + code + '. What should I collect?');
+  const opt = {};
+  const tick = (k, label) => { const l = el('label', 'display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer'); const c = el('input'); c.type = 'checkbox'; c.checked = true; opt[k] = c; l.append(c, document.createTextNode(label)); box.append(l); };
+  tick('comments', 'Comments and replies'); tick('likes', 'Likes'); tick('follows', 'Which of them follow this account');
+  const go = el('button', 'margin-top:10px;width:100%;padding:10px;border:0;border-radius:8px;background:#e4002b;color:#fff;font-weight:700;font-size:15px;cursor:pointer', 'Start collecting');
+  box.append(go);
+  await new Promise(r => { go.onclick = r; });
+  go.remove(); Object.values(opt).forEach(c => { c.disabled = true; });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
+  const hd = { 'X-IG-App-ID': '936619743392459', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrf };
+  const get = async p => {
+    for (let a = 0; a < 4; a++) {
+      if (stop) throw new Error('stopped');
+      await sleep(450 + Math.random() * 550);
+      const r = await fetch('/api/v1/' + p, { headers: hd, credentials: 'include' });
+      if (r.ok) return r.json();
+      if (r.status === 429 || r.status >= 500) { say('Instagram asked to slow down. Waiting ' + 30 * (a + 1) + ' seconds\u2026'); await sleep(30000 * (a + 1)); continue; }
+      throw new Error('Instagram answered ' + r.status + ' for ' + p.split('?')[0]);
+    }
+    throw new Error('Instagram kept refusing. Try again in a few minutes.');
+  };
+  const out = { tool: 'instawin', v: 1, shortcode: code, url: 'https://www.instagram.com/p/' + code + '/', collectedAt: new Date().toISOString(), owner: null, likeCount: null, commentCount: null, comments: null, likers: null, followers: null, followerTotal: null, errors: [] };
+  const finish = () => {
+    const json = JSON.stringify(out);
+    const ta = el('textarea', 'width:100%;height:80px;margin-top:8px;font:12px monospace;border:1px solid #999;border-radius:6px');
+    ta.value = json; ta.readOnly = true;
+    const cp = el('button', 'margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;background:#111;color:#fff;font-weight:700;font-size:15px;cursor:pointer', 'Copy results');
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(json); } catch (e) { ta.focus(); ta.select(); document.execCommand('copy'); } cp.textContent = 'Copied. Paste it into the giveaway tool.'; };
+    box.append(ta, cp);
+  };
+  try {
+    let id = null;
+    if (code.length === 11) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let n = 0n; for (const ch of code) n = n * 64n + BigInt(A.indexOf(ch)); id = n.toString(); }
+    else { const mt = document.querySelector('meta[property="al:ios:url"],meta[property="al:android:url"]'); const mm = mt && mt.content.match(/id=(\d+)/); if (mm) id = mm[1]; }
+    if (!id) throw new Error('Could not work out the post id. Reload the post page and try again.');
+    say('Reading the post\u2026');
+    const info = await get('media/' + id + '/info/');
+    const it = info.items[0];
+    out.owner = it.user.username; const ownerId = String(it.user.pk || it.user.id);
+    out.likeCount = it.like_count ?? null; out.commentCount = it.comment_count ?? null;
+    if (opt.comments.checked) {
+      const seen = new Set(); out.comments = [];
+      const add = (c, reply) => { const k = String(c.pk || c.id); if (seen.has(k)) return; seen.add(k); out.comments.push({ u: c.user.username, t: c.text || '', ts: c.created_at, reply: reply ? 1 : 0 }); };
+      let min = '', g = 0;
+      do {
+        const j = await get('media/' + id + '/comments/?can_support_threading=true&permalink_enabled=false' + (min ? '&min_id=' + encodeURIComponent(min) : ''));
+        for (const c of j.comments || []) {
+          add(c, 0);
+          if (c.child_comment_count > 0) {
+            let q = '', g2 = 0;
+            try {
+              do {
+                const k = await get('media/' + id + '/comments/' + c.pk + '/child_comments/' + q);
+                for (const r of k.child_comments || []) add(r, 1);
+                q = k.has_more_tail_child_comments && k.next_max_child_cursor ? '?max_id=' + encodeURIComponent(k.next_max_child_cursor)
+                  : k.has_more_head_child_comments && k.next_min_child_cursor ? '?min_id=' + encodeURIComponent(k.next_min_child_cursor) : '';
+              } while (q && ++g2 < 60);
+            } catch (e) { out.errors.push('Some replies could not be read: ' + e.message); }
+          }
+        }
+        say('Comments read: ' + out.comments.length + (out.commentCount ? ' (Instagram shows ' + out.commentCount + ')' : '') + '\u2026');
+        min = j.next_min_id || '';
+      } while (min && ++g < 1000);
+    }
+    if (opt.likes.checked) {
+      say('Reading likes\u2026');
+      const html = document.documentElement.innerHTML;
+      const dtsg = (html.match(/"DTSGInitialData",\[\],\{"token":"([^"]+)"/) || [])[1] || '';
+      const lsd = (html.match(/"LSD",\[\],\{"token":"([^"]+)"/) || [])[1] || '';
+      try {
+        await sleep(500);
+        const body = new URLSearchParams({ fb_dtsg: dtsg, lsd, fb_api_caller_class: 'RelayModern', fb_api_req_friendly_name: 'PolarisPostLikedByListDialogQuery', variables: JSON.stringify({ media_id: id, show_story_rings: false }), server_timestamps: 'true', doc_id: '28992206833783970' });
+        const r = await fetch('/api/graphql', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-FB-LSD': lsd, 'X-IG-App-ID': '936619743392459', 'X-CSRFToken': csrf, 'X-FB-Friendly-Name': 'PolarisPostLikedByListDialogQuery' }, body });
+        const j = await r.json();
+        const lc = j && j.data && j.data.fetch__XDTMediaDict && j.data.fetch__XDTMediaDict.likers_connection;
+        if (!lc) throw new Error('no likes list in the answer');
+        out.likers = lc.edges.map(e => e.node.username);
+      } catch (e) {
+        try { const j = await get('media/' + id + '/likers/'); out.likers = (j.users || []).map(u => u.username); }
+        catch (e2) { out.errors.push('Likes could not be read (' + e.message + '). Reload the post page and try again.'); }
+      }
+      if (out.likers) say('Likes read: ' + out.likers.length + (out.likeCount ? ' of ' + out.likeCount : '') + '\u2026');
+    }
+    if (opt.follows.checked) {
+      const want = [...new Set([...(out.comments || []).map(c => c.u), ...(out.likers || [])])].filter(u => u !== out.owner);
+      const found = new Set();
+      if (want.length <= 400) {
+        let i = 0;
+        for (const u of want) {
+          const j = await get('friendships/' + ownerId + '/followers/?count=25&query=' + encodeURIComponent(u));
+          if ((j.users || []).some(x => x.username === u)) found.add(u);
+          say('Checking who follows: ' + (++i) + ' of ' + want.length + ' (' + found.size + ' follow)\u2026');
+        }
+      } else {
+        const ws = new Set(want); let max = '', n = 0, g = 0;
+        do {
+          const j = await get('friendships/' + ownerId + '/followers/?count=100' + (max ? '&max_id=' + encodeURIComponent(max) : ''));
+          for (const x of j.users || []) { n++; if (ws.has(x.username)) found.add(x.username); }
+          say('Checking followers: ' + n + ' read, ' + found.size + ' of ' + want.length + ' entrants found\u2026');
+          max = j.next_max_id || '';
+        } while (max && ++g < 5000);
+        out.followerTotal = n;
+      }
+      out.followers = [...found];
+    }
+    say('Done. ' + (out.comments ? out.comments.length + ' comments, ' : '') + (out.likers ? out.likers.length + ' likes, ' : '') + (out.followers ? out.followers.length + ' entrants follow the account.' : ''));
+    finish();
+  } catch (e) {
+    if (String(e.message) === 'stopped') return;
+    out.errors.push(e.message);
+    say('Stopped: ' + e.message + '. Make sure you are logged in to the account that posted it. Anything collected so far is below.');
+    finish();
+  }
+})();
+</script>
+
+<script src="assets/mp4-muxer.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FMT = {post:{w:1080,h:1350,name:'post'}, story:{w:1080,h:1920,name:'story'}, square:{w:1080,h:1080,name:'square'}};
+const THEMES = [
+  {id:'festive', name:'Festive', bg:'#a8102a', ink:'#ffffff', accent:'#ffd36b', card:'#8c0b21', soft:'rgba(255,255,255,.07)', c2:'#7fd1a1'},
+  {id:'sage', name:'Sage', bg:'#e6eee1', ink:'#1d3122', accent:'#3f7a4b', card:'#ffffff', soft:'rgba(63,122,75,.10)', c2:'#e0a458'},
+  {id:'blush', name:'Blush', bg:'#f6e4de', ink:'#3a1d24', accent:'#c2405f', card:'#ffffff', soft:'rgba(194,64,95,.09)', c2:'#e3a33b'},
+  {id:'night', name:'Night', bg:'#111827', ink:'#f5f1e8', accent:'#e7b75f', card:'#1c2638', soft:'rgba(255,255,255,.05)', c2:'#7cc4e8'}
+];
+let theme = THEMES[0], fmt = 'post', logoImg = null;
+let data = null;      // computed entrants
+let plan = null;      // draw plan
+let anim = null;
+
+/* ---------- collector link ---------- */
+const collectorSrc = $('collector').textContent.trim();
+$('bm').href = 'javascript:' + encodeURIComponent(collectorSrc);
+$('bm').addEventListener('click', e => { e.preventDefault(); $('bm').textContent = 'Drag me to your bookmarks bar'; });
+$('copyScript').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(collectorSrc); $('copyMsg').textContent = 'Copied.'; }
+  catch (e) { $('copyMsg').textContent = 'Copy was blocked here. Use the bookmark instead.'; }
+});
+
+/* ---------- parsing input ---------- */
+const clean = u => String(u || '').trim().replace(/^@/, '').toLowerCase();
+const lines = s => s.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const shortcodeOf = url => (String(url).match(/instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/) || [])[1] || null;
+const mentions = t => (String(t).match(/@[A-Za-z0-9_.]+/g) || []).map(clean);
+
+function readSource() {
+  const raw = $('paste').value.trim();
+  if (raw) {
+    let j;
+    try { j = JSON.parse(raw); } catch (e) { throw new Error('The pasted results are not complete. Copy them again from the collector box and paste the whole thing.'); }
+    if (j.tool !== 'instawin') throw new Error('That doesn\'t look like results from the giveaway collector.');
+    return {
+      source: j.demo ? 'demo' : 'collector', shortcode: j.shortcode, owner: clean(j.owner),
+      likeCount: j.likeCount, commentCount: j.commentCount,
+      comments: j.comments ? j.comments.map(c => ({u: clean(c.u), t: String(c.t || ''), reply: !!c.reply})) : null,
+      likers: j.likers ? new Set(j.likers.map(clean)) : null,
+      followers: j.followers ? new Set(j.followers.map(clean)) : null,
+      followerTotal: j.followerTotal, errors: j.errors || []
+    };
+  }
+  const mc = $('mComments').value.trim(), ml = $('mLikes').value.trim(), mf = $('mFollows').value.trim();
+  if (!mc && !ml && !mf) throw new Error('Paste the collector results first, or fill in the lists under "No collector?".');
+  return {
+    source: 'manual', shortcode: null, owner: null,
+    comments: mc ? lines(mc).map(l => { const m = l.match(/^@?([A-Za-z0-9_.]+)[\s:,-]*(.*)$/); return m ? {u: clean(m[1]), t: m[2], reply: false} : null; }).filter(Boolean) : null,
+    likers: ml ? new Set(lines(ml).map(clean)) : null,
+    followers: mf ? new Set(lines(mf).map(clean)) : null, errors: []
+  };
+}
+
+function rules() {
+  return {
+    follow: $('rFollow').checked, like: $('rLike').checked, comment: $('rComment').checked,
+    once: $('rDup').checked, replies: $('rReplies').checked,
+    minTags: Math.max(0, parseInt($('minTags').value) || 0),
+    nWin: Math.max(1, Math.min(50, parseInt($('nWin').value) || 1)),
+    nBackup: Math.max(0, Math.min(20, parseInt($('nBackup').value) || 0)),
+    exclude: new Set(lines($('exclude').value).map(clean))
+  };
+}
+
+function compute() {
+  const S = readSource(), R = rules(), warns = [];
+  const wantCode = shortcodeOf($('url').value);
+  if (S.shortcode && wantCode && S.shortcode !== wantCode && S.source !== 'demo') warns.push('These results are for post ' + S.shortcode + ', but the link above is for post ' + wantCode + '. Check you collected the right post.');
+  if (!$('url').value.trim() && S.shortcode && S.source !== 'demo') $('url').value = 'https://www.instagram.com/p/' + S.shortcode + '/';
+  if (R.comment && !S.comments) warns.push('"Commented on the post" is on, but no comments were loaded, so nobody can qualify.');
+  if (R.like && !S.likers) warns.push('"Liked the post" is on, but no likes were loaded, so nobody can qualify.');
+  if (R.follow && !S.followers) warns.push('"Follows the account" is on, but no followers were checked, so nobody can qualify.');
+  if (S.likers && S.likeCount && S.likers.size < S.likeCount * 0.97) warns.push('Instagram shows ' + S.likeCount.toLocaleString() + ' likes but only ' + S.likers.size.toLocaleString() + ' could be loaded. Instagram only lists part of the likers on bigger posts, so some people who liked it may be marked as not liking.');
+  S.errors.forEach(e => warns.push('Collector note: ' + e));
+
+  const ex = new Set(R.exclude); if (S.owner) ex.add(S.owner);
+  const people = new Map();
+  const P = u => { if (!people.has(u)) people.set(u, {u, comments: 0, qual: 0, maxTags: 0, text: ''}); return people.get(u); };
+  let nComments = 0;
+  (S.comments || []).forEach(c => {
+    if (!c.u || (c.reply && !R.replies)) return;
+    nComments++;
+    const p = P(c.u), tags = mentions(c.t).filter(m => m !== c.u && m !== S.owner);
+    const nt = new Set(tags).size;
+    p.comments++; p.maxTags = Math.max(p.maxTags, nt);
+    if (nt >= R.minTags) { p.qual++; if (!p.text) p.text = c.t; }
+  });
+  if (S.likers && !R.comment) S.likers.forEach(u => P(u));
+  if (!S.comments && S.likers) S.likers.forEach(u => P(u));
+
+  const rows = [];
+  people.forEach(p => {
+    p.liked = S.likers ? S.likers.has(p.u) : null;
+    p.follows = S.followers ? S.followers.has(p.u) : null;
+    const why = [];
+    if (ex.has(p.u)) why.push('excluded');
+    if (R.comment && p.comments === 0) why.push('no comment');
+    else if (R.comment && R.minTags > 0 && p.qual === 0) why.push('tagged fewer than ' + R.minTags);
+    if (R.like && !p.liked) why.push('didn\'t like');
+    if (R.follow && !p.follows) why.push('not following');
+    p.why = why;
+    p.ok = why.length === 0;
+    p.entries = !p.ok ? 0 : R.once ? 1 : Math.max(1, R.comment ? p.qual : p.comments);
+    rows.push(p);
+  });
+  rows.sort((a, b) => (b.ok - a.ok) || (b.entries - a.entries) || a.u.localeCompare(b.u));
+  const ok = rows.filter(r => r.ok);
+  return {S, R, warns, rows, ok, nComments, owner: S.owner, entries: ok.reduce((s, r) => s + r.entries, 0)};
+}
+
+/* ---------- results table ---------- */
+let filterText = '', onlyOk = false;
+function renderOut() {
+  const d = data, o = $('out');
+  if (!d) { o.innerHTML = ''; return; }
+  const yn = v => v === null ? '<td class="note">not loaded</td>' : v ? '<td class="y">Yes</td>' : '<td class="n">No</td>';
+  const list = d.rows.filter(r => (!onlyOk || r.ok) && (!filterText || r.u.includes(filterText)));
+  const shown = list.slice(0, 600);
+  o.innerHTML =
+    (d.S.source === 'demo' ? '<p class="warn">Sample data: made-up accounts so you can try the draw.</p>' : '') +
+    d.warns.map(w => '<p class="warn">' + esc(w) + '</p>').join('') +
+    '<div class="stats">' +
+      [['Comments loaded', d.S.comments ? d.nComments : '–'], ['People who commented', d.S.comments ? d.rows.filter(r => r.comments).length : '–'],
+       ['Likes loaded', d.S.likers ? d.S.likers.size : '–'], ['Entrants who follow', d.S.followers ? d.rows.filter(r => r.follows).length : '–'],
+       ['Eligible people', d.ok.length, 1], ['Entries in the draw', d.entries, 1]]
+      .map(([l, v, hi]) => '<div' + (hi ? ' class="hi"' : '') + '><b>' + esc(typeof v === 'number' ? v.toLocaleString() : v) + '</b><span>' + esc(l) + '</span></div>').join('') +
+    '</div>' +
+    '<div class="tools"><input type="text" id="flt" placeholder="Find an account" value="' + esc(filterText) + '" aria-label="Find an account">' +
+    '<label class="check" style="min-height:44px"><input type="checkbox" id="onlyOk"' + (onlyOk ? ' checked' : '') + '> Only eligible</label></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Account</th><th>Comments</th><th>Most tags</th><th>Liked</th><th>Follows</th><th>Entries</th><th>Result</th></tr></thead><tbody>' +
+    shown.map(r => '<tr><td><b>@' + esc(r.u) + '</b></td><td>' + r.comments + '</td><td>' + r.maxTags + '</td>' + yn(r.liked) + yn(r.follows) +
+      '<td>' + r.entries + '</td>' + (r.ok ? '<td class="y">In the draw</td>' : '<td class="n">' + esc(r.why.join(', ')) + '</td>') + '</tr>').join('') +
+    '</tbody></table></div>' +
+    (list.length > shown.length ? '<p class="note">Showing the first 600 of ' + list.length.toLocaleString() + '. Use Find to look up anyone else.</p>' : '');
+  $('flt').addEventListener('input', e => { filterText = clean(e.target.value); const pos = e.target.selectionStart; renderOut(); const f = $('flt'); f.focus(); f.setSelectionRange(pos, pos); });
+  $('onlyOk').addEventListener('change', e => { onlyOk = e.target.checked; renderOut(); });
+}
+
+function generate() {
+  try { data = compute(); }
+  catch (e) { data = null; $('out').innerHTML = '<p class="warn">' + esc(e.message) + '</p>'; updateDrawState(); return; }
+  filterText = ''; renderOut(); stopAnim(); plan = null; $('result').classList.add('hide'); updateDrawState(); drawIdle();
+}
+$('gen').addEventListener('click', generate);
+['rFollow','rLike','rComment','rDup','rReplies','minTags','exclude'].forEach(id => $(id).addEventListener('change', () => { if (data) generate(); }));
+
+/* ---------- sample data ---------- */
+$('demo').addEventListener('click', () => {
+  const a = ['sunny','luna','mila','zara','ivy','nova','skye','rosa','alba','jade','kai','theo','finn','leo','noah','eli','remy','ezra','otto','ruby','iris','pearl','willow','hazel'];
+  const b = ['.co','_daily','.life','_world','.style','_creates','.home','_travels','.wild','_and_co','.makes','_eats'];
+  const r = mulberry(7), pick = arr => arr[Math.floor(r() * arr.length)];
+  const users = [...new Set(Array.from({length: 120}, () => pick(a) + pick(b) + (r() < .4 ? Math.floor(r() * 99) : '')))].slice(0, 90);
+  const lines2 = ['Would love this!', 'Count me in', 'Yes please!', 'Dream prize', 'Amazing giveaway', 'Need this in my life', 'So generous!'];
+  const comments = [];
+  users.forEach(u => { const n = r() < .15 ? 3 + Math.floor(r() * 6) : r() < .85 ? 1 : 0; for (let i = 0; i < n; i++) { const t = Math.floor(r() * 3); comments.push({u, t: pick(lines2) + ' ' + Array.from({length: t}, () => '@' + pick(users)).join(' ')}); } });
+  const j = {tool: 'instawin', demo: true, owner: 'yourbrand', shortcode: 'SAMPLE', likeCount: null,
+    comments, likers: users.filter(() => r() < .8), followers: users.filter(() => r() < .75), errors: []};
+  $('paste').value = JSON.stringify(j);
+  if (!$('url').value) $('url').value = 'https://www.instagram.com/p/SAMPLE/';
+  generate();
+});
+
+/* ---------- random ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rnd(n) { const x = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(x); while (x[0] >= lim); return x[0] % n; }
+
+function makePlan() {
+  const d = data, R = rules(); // read winner counts at draw time
+  let pool = []; d.ok.forEach(p => { for (let i = 0; i < p.entries; i++) pool.push(p.u); });
+  const totalEntries = pool.length, people = d.ok.length;
+  const winners = [], reels = [];
+  const want = Math.min(R.nWin + R.nBackup, people);
+  while (winners.length < want && pool.length) {
+    const w = pool[rnd(pool.length)];
+    const names = Array.from({length: 39}, () => pool[rnd(pool.length)]);
+    names.push(w); reels.push(names); winners.push(w);
+    pool = pool.filter(u => u !== w);
+  }
+  const nMain = Math.min(R.nWin, winners.length);
+  const p = {
+    title: $('title').value.trim() || 'Giveaway', prize: $('prize').value.trim(), owner: d.owner || '',
+    winners: winners.slice(0, nMain), backups: winners.slice(nMain), reels: reels.slice(0, nMain),
+    totalEntries, people, drawnAt: Date.now(), seed: rnd(1e9)
+  };
+  p.tl = timeline(p);
+  return p;
+}
+function timeline(p) {
+  const n = p.winners.length, spin = n <= 3 ? 4.6 : n <= 8 ? 3.4 : 2.6, rev = n <= 3 ? 2.4 : 1.8, intro = 2.6, outro = 4.5;
+  const segs = []; let t = intro;
+  p.winners.forEach((w, i) => { segs.push({i, s: t, stop: t + spin, e: t + spin + rev}); t += spin + rev; });
+  return {intro, spin, rev, segs, outro: t, total: t + outro};
+}
+
+/* ---------- canvas drawing ---------- */
+const FONT = 'Archivo, system-ui, sans-serif';
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = x => 1 - Math.pow(1 - x, 4);
+const easeOutBack = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+function font(ctx, w, s) { ctx.font = w + ' ' + s + 'px ' + FONT; }
+function fit(ctx, text, maxW, size, w = 800, min = 24) { let s = size; font(ctx, w, s); while (s > min && ctx.measureText(text).width > maxW) { s -= 2; font(ctx, w, s); } return s; }
+function wrap(ctx, text, maxW, maxLines) {
+  const words = String(text).split(/\s+/).filter(Boolean), out = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line);
+  if (out.length > maxLines) { out.length = maxLines; out[maxLines - 1] = out[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+  return out;
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function disc(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function lay(H) { const top = H > 1700 ? 250 : H > 1200 ? 70 : 50, bot = H > 1700 ? H - 300 : H - 60; return {top, bot, A: bot - top}; }
+
+function header(ctx, W, H, P, th, top) {
+  let y = top + 10;
+  if (logoImg) {
+    const s = 120; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+    const k = Math.max(s / logoImg.width, s / logoImg.height); ctx.drawImage(logoImg, W / 2 - logoImg.width * k / 2, y + s / 2 - logoImg.height * k / 2, logoImg.width * k, logoImg.height * k); ctx.restore();
+    y += s + 18;
+  }
+  if (P.owner) { ctx.fillStyle = th.ink; ctx.globalAlpha = .8; font(ctx, 600, 34); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('@' + P.owner, W / 2, y); ctx.globalAlpha = 1; y += 50; }
+  return y;
+}
+
+function confetti(ctx, cx, cy, dt, seed, th) {
+  if (dt < 0 || dt > 3.2) return;
+  const r = mulberry(seed), cols = [th.accent, th.ink, th.c2], k = 1.7, drag = (1 - Math.exp(-k * dt)) / k;
+  for (let i = 0; i < 150; i++) {
+    const ang = -Math.PI / 2 + (r() - .5) * Math.PI * 1.5, sp = 900 + r() * 1500, spin = r() * 14 - 7, rot0 = r() * 6, sz = 12 + r() * 12;
+    const x = cx + Math.cos(ang) * sp * drag, y = cy + Math.sin(ang) * sp * drag + 420 * dt * dt;
+    ctx.save(); ctx.globalAlpha = clamp(1.4 - dt / 2.3); ctx.translate(x, y); ctx.rotate(rot0 + spin * dt);
+    ctx.fillStyle = cols[i % 3]; ctx.fillRect(-sz / 2, -sz / 4, sz, (sz / 2) * Math.abs(Math.cos(dt * 9 + i)) + 2); ctx.restore();
+  }
+}
+
+function render(ctx, W, H, t, P, th) {
+  const {top, bot, A} = lay(H), cx = W / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = th.soft; disc(ctx, W * .93, H * .05, W * .38); disc(ctx, W * .02, H * .98, W * .46); disc(ctx, W * 1.02, H * .72, W * .14);
+  const hy = header(ctx, W, H, P, th, top);
+  const tl = P.tl;
+
+  // intro / idle
+  const introA = P.idle ? 1 : 1 - clamp((t - tl.intro + .45) / .45);
+  if (introA > 0) {
+    ctx.save(); ctx.globalAlpha = introA;
+    const k = P.idle ? 1 : easeOut(clamp(t / .9)), lift = (1 - k) * 60;
+    const midY = top + A * .44 + lift;
+    ctx.fillStyle = th.ink;
+    const ts = fit(ctx, P.title, W - 160, H > 1200 ? 120 : 104, 800, 56);
+    font(ctx, 800, ts); const tlines = wrap(ctx, P.title, W - 140, 3);
+    const lh = ts * 1.05, blockTop = midY - (tlines.length * lh) / 2 - 70;
+    tlines.forEach((l, i) => ctx.fillText(l, cx, blockTop + i * lh + lh / 2));
+    let y = blockTop + tlines.length * lh + 72;
+    if (P.prize) {
+      ctx.globalAlpha = introA * clamp(P.idle ? 1 : (t - .4) / .6);
+      font(ctx, 500, 46); const pl = wrap(ctx, P.prize, W - 180, 3);
+      pl.forEach((l, i) => ctx.fillText(l, cx, y + i * 58)); y += pl.length * 58 + 40;
+    }
+    ctx.globalAlpha = introA * clamp(P.idle ? 1 : (t - .8) / .6);
+    const pill = P.idle && !P.people ? 'Ready when you are' : P.totalEntries.toLocaleString() + (P.totalEntries === 1 ? ' entry' : ' entries') + '  ·  ' + P.nW + (P.nW === 1 ? ' winner' : ' winners');
+    font(ctx, 700, 40); const pw = ctx.measureText(pill).width + 70;
+    ctx.fillStyle = th.accent; rrect(ctx, cx - pw / 2, y, pw, 80, 40); ctx.fill();
+    ctx.fillStyle = th.bg; ctx.fillText(pill, cx, y + 41);
+    ctx.restore();
+    if (P.idle) return;
+  }
+
+  // reels
+  if (t >= tl.intro - .45 && t < tl.outro + .3) {
+    const mainA = clamp((t - tl.intro + .45) / .45) * (1 - clamp((t - tl.outro) / .3));
+    ctx.save(); ctx.globalAlpha = mainA;
+    let seg = tl.segs.find(s => t < s.e) || tl.segs[tl.segs.length - 1];
+    const i = seg.i, n = P.winners.length;
+    const rowH = H > 1200 ? 132 : 112, boxW = W - 120, boxH = rowH * 3, cy = top + A * (H > 1700 ? .46 : .5), bx = cx - boxW / 2, by = cy - boxH / 2;
+    // title small
+    ctx.fillStyle = th.ink; fit(ctx, P.title, W - 160, 64, 800, 36); ctx.fillText(P.title, cx, Math.max(hy + 40, by - 190));
+    const stopped = t >= seg.stop;
+    font(ctx, 700, 42); ctx.fillStyle = th.accent;
+    ctx.fillText(stopped ? (n > 1 ? 'Winner ' + (i + 1) + ' of ' + n : 'We have a winner!') : (n > 1 ? 'Drawing winner ' + (i + 1) + ' of ' + n : 'Drawing the winner…'), cx, by - 70);
+    // box
+    ctx.fillStyle = th.card; rrect(ctx, bx, by, boxW, boxH, 28); ctx.fill();
+    const names = P.reels[i], L = names.length;
+    const prog = clamp((t - seg.s) / (seg.stop - seg.s)), pos = easeOut(prog) * (L - 1);
+    ctx.save(); rrect(ctx, bx, by, boxW, boxH, 28); ctx.clip();
+    ctx.fillStyle = th.accent; ctx.globalAlpha = mainA * .16; ctx.fillRect(bx, cy - rowH / 2, boxW, rowH); ctx.globalAlpha = mainA;
+    for (let k = Math.floor(pos) - 2; k <= Math.ceil(pos) + 2; k++) {
+      if (k < 0 || k >= L) continue;
+      const off = k - pos, y = cy + off * rowH, d = Math.abs(off);
+      let s = (H > 1200 ? 74 : 66) * (1 - Math.min(d, 1.6) * .22);
+      const isW = stopped && k === L - 1;
+      if (isW) s *= easeOutBack(clamp((t - seg.stop) / .45)) * .2 + 1;
+      ctx.globalAlpha = mainA * clamp(1 - d * .55, .12);
+      ctx.fillStyle = isW ? th.accent : th.ink;
+      s = fit(ctx, '@' + names[k], boxW - 80, s, d < .5 ? 800 : 600, 26);
+      ctx.fillText('@' + names[k], cx, y);
+    }
+    ctx.restore();
+    ctx.lineWidth = stopped ? 10 : 6; ctx.strokeStyle = th.accent; rrect(ctx, bx, by, boxW, boxH, 28); ctx.stroke();
+    // pointer marks
+    ctx.fillStyle = th.accent;
+    [[bx - 4, 1], [bx + boxW + 4, -1]].forEach(([x, dir]) => { ctx.beginPath(); ctx.moveTo(x - dir * 34, cy - 22); ctx.lineTo(x + dir * 6, cy); ctx.lineTo(x - dir * 34, cy + 22); ctx.closePath(); ctx.fill(); });
+    // winners so far
+    const done = P.winners.slice(0, stopped ? i + 1 : i);
+    if (n > 1 && done.length) {
+      const avail = bot - (by + boxH + 70), per = Math.min(58, avail / Math.min(done.length + 1, 9));
+      font(ctx, 600, 30); ctx.fillStyle = th.ink; ctx.globalAlpha = mainA * .7; ctx.fillText('Winners so far', cx, by + boxH + 70);
+      ctx.globalAlpha = mainA;
+      const maxShow = Math.max(1, Math.floor((avail - per) / per));
+      const list = done.length > maxShow ? done.slice(done.length - maxShow) : done;
+      list.forEach((w, j) => { const idx = done.length - list.length + j; fit(ctx, (idx + 1) + '.  @' + w, W - 200, Math.min(40, per * .72), 700, 20); ctx.fillText((idx + 1) + '.  @' + w, cx, by + boxH + 70 + per * (j + 1)); });
+    }
+    if (stopped) confetti(ctx, cx, cy, t - seg.stop, P.seed + i * 101, th);
+    ctx.restore();
+  }
+
+  // outro
+  if (t >= tl.outro) {
+    const a = clamp((t - tl.outro) / .5);
+    ctx.save(); ctx.globalAlpha = a;
+    const n = P.winners.length;
+    let y = Math.max(hy + 30, top + A * .12);
+    ctx.fillStyle = th.ink; font(ctx, 800, H > 1200 ? 92 : 80);
+    ctx.fillText('Congratulations', cx, y + 50); y += 175;
+    if (P.prize) { font(ctx, 500, 40); const pl = wrap(ctx, P.prize, W - 200, 2); ctx.globalAlpha = a * .85; pl.forEach((l, j) => ctx.fillText(l, cx, y + j * 50)); ctx.globalAlpha = a; y += pl.length * 50 + 30; }
+    const footerY = bot - 40, avail = footerY - 60 - y;
+    const cols = n > 8 ? 2 : 1, rows = Math.ceil(n / cols), per = Math.min(n === 1 ? 160 : 100, avail / rows);
+    const size = Math.min(n === 1 ? 96 : 60, per * .62);
+    for (let j = 0; j < n; j++) {
+      const c = cols === 2 ? (j < rows ? 0 : 1) : 0, rI = cols === 2 ? j % rows : j;
+      const x = cols === 2 ? (c ? W * .74 : W * .26) : cx, yy = y + per * (rI + .5) + (avail - per * rows) / 2;
+      const k = easeOutBack(clamp((t - tl.outro - .15 - j * .12) / .5));
+      ctx.save(); ctx.translate(x, yy); ctx.scale(k, k);
+      ctx.fillStyle = th.accent; fit(ctx, (n > 1 ? (j + 1) + '. ' : '') + '@' + P.winners[j], cols === 2 ? W * .44 : W - 160, size, 800, 22);
+      ctx.fillText((n > 1 ? (j + 1) + '. ' : '') + '@' + P.winners[j], 0, 0); ctx.restore();
+    }
+    ctx.fillStyle = th.ink; ctx.globalAlpha = a * .75; font(ctx, 500, 28);
+    const dstr = new Date(P.drawnAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+    ctx.fillText('Drawn at random from ' + P.totalEntries.toLocaleString() + (P.totalEntries === 1 ? ' entry' : ' entries') + ' · ' + dstr, cx, footerY);
+    ctx.restore();
+    if (n === 1) confetti(ctx, cx, y + avail / 2, t - tl.outro - .1, P.seed + 999, th);
+  }
+}
+
+/* ---------- on-screen preview ---------- */
+const cv = $('cv'), cctx = cv.getContext('2d');
+function sizeCanvas() {
+  const f = FMT[fmt], scale = Math.min(1, 720 / f.w) * Math.min(2, window.devicePixelRatio || 1) / 1.4;
+  cv.width = Math.round(f.w * Math.min(1, scale)); cv.height = Math.round(f.h * Math.min(1, scale));
+}
+function idlePlan() {
+  const P = {idle: true, title: $('title').value.trim() || 'Giveaway', prize: $('prize').value.trim(), owner: data ? data.owner || '' : '', totalEntries: data ? data.entries : 0, people: data ? data.ok.length : 0, nW: data ? Math.min(rules().nWin, data.ok.length) || rules().nWin : rules().nWin, winners: []};
+  P.tl = {intro: 0}; return P;
+}
+function paint(t, P) { const f = FMT[fmt]; cctx.setTransform(cv.width / f.w, 0, 0, cv.height / f.h, 0, 0); render(cctx, f.w, f.h, t, P, theme); }
+function drawIdle() { if (anim) return; if (plan) paint(plan.tl.total, plan); else paint(0, idlePlan()); }
+function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = null; }
+function play() {
+  stopAnim();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { paint(plan.tl.total, plan); finishDraw(); return; }
+  const t0 = performance.now();
+  const step = now => { const t = (now - t0) / 1000; paint(Math.min(t, plan.tl.total), plan); if (t < plan.tl.total) anim = requestAnimationFrame(step); else { anim = null; finishDraw(); } };
+  anim = requestAnimationFrame(step);
+}
+function finishDraw() {
+  $('start').disabled = false; $('replay').classList.remove('hide');
+  $('start').textContent = 'Draw again';
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  fmt = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const wasPlaying = !!anim; stopAnim(); sizeCanvas(); if (wasPlaying && plan) play(); else drawIdle();
+}));
+['title', 'prize', 'nWin'].forEach(id => $(id).addEventListener('input', () => { if (plan) { plan.title = $('title').value.trim() || 'Giveaway'; plan.prize = $('prize').value.trim(); } drawIdle(); }));
+
+function updateDrawState() {
+  const ok = data && data.ok.length > 0;
+  $('start').disabled = !ok; $('start').textContent = 'Start draw';
+  $('replay').classList.add('hide');
+  $('drawNote').textContent = !data ? 'Generate entries first. The winners are picked at random the moment you press Start draw.'
+    : !ok ? 'Nobody meets the rules yet. Check the requirements or the loaded data.'
+    : data.ok.length.toLocaleString() + ' eligible ' + (data.ok.length === 1 ? 'person' : 'people') + ', ' + data.entries.toLocaleString() + ' entries. Winners are picked at random when you press Start draw.';
+}
+$('start').addEventListener('click', () => {
+  if (!data || !data.ok.length) return;
+  if (plan && !confirmRedraw()) return;
+  plan = makePlan(); plan.nW = plan.winners.length;
+  $('start').disabled = true; $('replay').classList.add('hide');
+  $('vid').classList.add('hide'); $('vidStatus').classList.add('hide');
+  showWinners();
+  $('result').classList.add('hide');
+  play();
+  setTimeout(() => $('result').classList.remove('hide'), reduceMotion() ? 0 : plan.tl.total * 1000);
+});
+let redrawArmed = 0;
+function confirmRedraw() {
+  if (Date.now() - redrawArmed < 6000) return true;
+  redrawArmed = Date.now(); $('start').textContent = 'Press again to redraw';
+  $('drawNote').textContent = 'Drawing again replaces the current winners.';
+  return false;
+}
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('replay').addEventListener('click', () => { if (plan) { $('start').disabled = true; play(); } });
+function showWinners() {
+  const byU = new Map(data.rows.map(r => [r.u, r]));
+  const li = u => { const r = byU.get(u); return '<li><span>@' + esc(u) + (r && r.text ? '<small>“' + esc(r.text.slice(0, 120)) + '”</small>' : '') + '</span></li>'; };
+  $('wList').innerHTML = plan.winners.map(li).join('');
+  $('bList').innerHTML = plan.backups.map(li).join('');
+  $('bWrap').classList.toggle('hide', !plan.backups.length);
+}
+$('copyWin').addEventListener('click', async () => {
+  const txt = plan.winners.map((w, i) => (i + 1) + '. @' + w).join('\n') + (plan.backups.length ? '\n\nBackups:\n' + plan.backups.map((w, i) => (i + 1) + '. @' + w).join('\n') : '');
+  try { await navigator.clipboard.writeText(txt); $('copyWin').textContent = 'Copied'; } catch (e) { $('copyWin').textContent = 'Copy blocked'; }
+  setTimeout(() => { $('copyWin').textContent = 'Copy winners'; }, 1800);
+});
+
+/* ---------- themes and logo ---------- */
+$('themes').innerHTML = THEMES.map(t => '<button type="button" data-t="' + t.id + '" aria-pressed="' + (t === theme) + '"><i style="background:' + t.bg + '"></i>' + t.name + '</button>').join('');
+$('themes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = THEMES.find(t => t.id === b.dataset.t); $('themes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (!anim) drawIdle(); });
+$('logo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) { logoImg = null; drawIdle(); return; }
+  const img = new Image(); img.onload = () => { logoImg = img; drawIdle(); }; img.src = URL.createObjectURL(f);
+});
+
+/* ---------- video export ---------- */
+const cache = {};
+async function encode(key, onProg) {
+  if (!('VideoEncoder' in window)) throw new Error('This browser can\'t make videos. Use Chrome, Edge or Safari 17 or newer on a computer.');
+  if (!window.Mp4Muxer) throw new Error('The video maker didn\'t load. Check your connection and reload the page.');
+  const {w, h} = FMT[key], fps = 30, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  let codec = null;
+  for (const k of ['avc1.640034', 'avc1.640033', 'avc1.640028', 'avc1.4d0034', 'avc1.42e034', 'avc1.42001f']) {
+    try { const s = await VideoEncoder.isConfigSupported({codec: k, width: w, height: h, bitrate: 8e6, framerate: fps}); if (s.supported) { codec = k; break; } } catch (e) {}
+  }
+  if (!codec) throw new Error('This browser can\'t encode MP4 video at this size.');
+  const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: 'avc', width: w, height: h, frameRate: fps}, fastStart: 'in-memory'});
+  let err = null;
+  const enc = new VideoEncoder({output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { err = e; }});
+  enc.configure({codec, width: w, height: h, bitrate: 8e6, framerate: fps, avc: {format: 'avc'}});
+  const frames = Math.ceil(plan.tl.total * fps) + fps;
+  for (let i = 0; i < frames; i++) {
+    if (err) throw err;
+    render(ctx, w, h, Math.min(i / fps, plan.tl.total), plan, theme);
+    const f = new VideoFrame(c, {timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps)});
+    enc.encode(f, {keyFrame: i % (fps * 2) === 0}); f.close();
+    while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+    if (i % 10 === 0) { onProg(i / frames); await new Promise(r => setTimeout(r)); }
+  }
+  await enc.flush(); enc.close(); muxer.finalize();
+  if (err) throw err;
+  return new Blob([muxer.target.buffer], {type: 'video/mp4'});
+}
+let busy = false;
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', async () => {
+  if (busy || !plan) return; busy = true;
+  const key = b.dataset.v, st = $('vidStatus'), msg = $('vidMsg'), bar = $('vidBar');
+  const sig = plan.drawnAt + ':' + theme.id + ':' + key + ':' + plan.title + ':' + plan.prize + ':' + (logoImg ? logoImg.src : '');
+  st.classList.remove('hide'); document.querySelectorAll('[data-v]').forEach(x => { x.disabled = true; });
+  try {
+    let blob = cache[sig];
+    if (!blob) { msg.textContent = 'Making the ' + key + ' video…'; blob = await encode(key, p => { bar.style.width = (p * 100).toFixed(1) + '%'; msg.textContent = 'Making the ' + key + ' video… ' + Math.round(p * 100) + '%'; }); cache[sig] = blob; }
+    bar.style.width = '100%';
+    const v = $('vid'); v.src = URL.createObjectURL(blob); v.classList.remove('hide');
+    const name = 'instawin-draw-' + key + '-' + new Date(plan.drawnAt).toISOString().slice(0, 10) + '.mp4';
+    const a = document.createElement('a'); a.href = v.src; a.download = name; document.body.append(a); a.click(); a.remove();
+    msg.textContent = 'Video ready (' + (blob.size / 1048576).toFixed(1) + ' MB). If it didn\'t download, right-click the video below and choose Save video as.';
+  } catch (e) { msg.textContent = e.message || String(e); bar.style.width = '0'; }
+  busy = false; document.querySelectorAll('[data-v]').forEach(x => { x.disabled = false; });
+}));
+
+/* ---------- boot ---------- */
+sizeCanvas(); drawIdle();
+if (document.fonts) document.fonts.load('800 40px Archivo').then(() => drawIdle()).catch(() => {});
+window.__instawinApp = {render, timeline, makePlan: () => plan, setPlan: p => { plan = p; }, getData: () => data};
+}
+</script>
+</body>
+</html>
