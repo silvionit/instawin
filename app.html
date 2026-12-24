@@ -7,16 +7,17 @@
 <meta name="description" content="InstaWin is a free Instagram giveaway picker. Set the entry rules, load the comments, likes and followers, draw random winners with an animation and save the draw as a video for your post or story.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
+<script>try{var t=localStorage.getItem('instawin-theme');if(t)document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/theme.js" defer></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--field:light-dark(#f5f5f5,#1a1a1a);--red:#e4002b;--ok:light-dark(#0a7a3d,#4cc27f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-header{border-top:10px solid var(--ink);padding:22px 20px 18px;max-width:1280px;margin:0 auto}
-.brand{margin:0 0 10px!important;font-weight:800;font-stretch:112%;font-size:20px}.brand a{color:var(--ink);text-decoration:none}.brand span{color:var(--red)}
+header{border-top:10px solid;border-image:var(--accent-bg) 1;padding:22px 20px 18px;max-width:1280px;margin:0 auto}
+.brand{margin:0 0 10px!important;font-weight:800;font-stretch:112%;font-size:20px}.brand a{color:var(--ink);text-decoration:none}.brand span{background:var(--accent-bg);-webkit-background-clip:text;background-clip:text;color:transparent}.brand{display:flex!important;justify-content:space-between;align-items:center}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
-header p,.brand{margin:8px 0 0;color:var(--grey);max-width:68ch}
+header p{margin:8px 0 0;color:var(--grey);max-width:68ch}
 main{max-width:1280px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 @media(min-width:980px){main{grid-template-columns:minmax(0,1fr) minmax(0,460px)}aside{position:sticky;top:16px;align-self:start}}
 section{border-top:3px solid var(--ink);padding:14px 0 22px}
@@ -25,35 +26,35 @@ h2{font-size:24px;line-height:1.1;margin:0 0 4px;font-weight:800;font-stretch:11
 label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
 input[type=text],input[type=url],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid transparent;border-radius:8px;padding:10px 12px;min-height:44px}
 textarea{min-height:110px;resize:vertical;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:14px}
 .checks{display:grid;gap:2px;margin:4px 0 14px}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:500;font-size:16px;margin:0}
 .check:hover{background:var(--field)}
-.check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 .check small{display:block;color:var(--grey);font-size:13px;font-weight:400}
 .inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .inline input[type=number]{width:90px}
 button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary{background:var(--accent-bg);border-color:transparent;color:var(--on-accent)}
 button.dark{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .howto{background:var(--field);border-radius:10px;padding:14px 16px;margin:0 0 14px}
 .howto ol{margin:6px 0 0;padding-left:22px}.howto li{margin:4px 0}
-.bm{display:inline-flex;padding:8px 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;cursor:grab}
+.bm{display:inline-flex;padding:8px 14px;border-radius:999px;background:var(--accent-bg);color:var(--on-accent);font-weight:700;text-decoration:none;cursor:grab}
 details{margin:12px 0}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:2px;margin:16px 0;background:var(--line);border:2px solid var(--line)}
 .stats div{background:var(--bg);padding:10px 12px}
 .stats b{display:block;font-size:34px;line-height:1.05;font-weight:800;font-stretch:112%}
 .stats span{font-size:13px;color:var(--grey)}
-.stats .hi b{color:var(--red)}
-.warn{border-left:4px solid var(--red);padding:8px 12px;margin:8px 0;background:var(--field);font-size:15px}
+.stats .hi b{color:var(--accent)}
+.warn{border-left:4px solid var(--bad);padding:8px 12px;margin:8px 0;background:var(--field);font-size:15px}
 .note{font-size:13px;color:var(--grey)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--grey);font-weight:600}
-td.y{color:var(--ok);font-weight:700}td.n{color:var(--red);font-weight:700}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--bad);font-weight:700}
 .tablewrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .tools input[type=text]{max-width:260px}
@@ -67,14 +68,14 @@ canvas#cv{display:block;width:auto;max-width:100%;max-height:64vh;border-radius:
 .drawbar .primary{flex:1 1 180px;font-size:18px}
 .winners{margin:10px 0;padding:0;list-style:none;counter-reset:w}
 .winners li{counter-increment:w;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:18px;display:flex;gap:10px}
-.winners li::before{content:counter(w);color:var(--red);font-weight:800;min-width:1.4em}
+.winners li::before{content:counter(w);color:var(--accent);font-weight:800;min-width:1.4em}
 .winners li small{font-weight:400;color:var(--grey);font-size:14px;display:block}
 .vids{display:grid;gap:8px;margin-top:8px}
-.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 2px}.prog i{display:block;height:100%;width:0;background:var(--red)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 2px}.prog i{display:block;height:100%;width:0;background:var(--accent-bg)}
 video{width:100%;max-height:50vh;border-radius:8px;background:#000;margin-top:8px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches button{min-height:44px;padding:6px 12px;font-size:14px;border-width:2px}
-.swatches button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+.swatches button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:1px}
 .swatches i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -83,7 +84,7 @@ video{width:100%;max-height:50vh;border-radius:8px;background:#000;margin-top:8p
 </head>
 <body>
 <header>
-  <p class="brand"><a href="./">Insta<span>Win</span></a></p>
+  <div class="brand"><a href="./">Insta<span>Win</span></a><button type="button" class="mode" aria-label="Switch colour mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
   <h1>Giveaway draw</h1>
   <p>Load the comments, likes and followers for your Instagram post, set the entry rules, draw the winners live, and save the draw as a video for your feed or story.</p>
 </header>
@@ -324,6 +325,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FMT = {post:{w:1080,h:1350,name:'post'}, story:{w:1080,h:1920,name:'story'}, square:{w:1080,h:1080,name:'square'}};
 const THEMES = [
+  {id:'sunset', name:'Sunset', bg:'#6a2fd0', ink:'#ffffff', accent:'#ffb38a', card:'#5a25b5', soft:'rgba(255,255,255,.08)', c2:'#ff7a7e'},
   {id:'festive', name:'Festive', bg:'#a8102a', ink:'#ffffff', accent:'#ffd36b', card:'#8c0b21', soft:'rgba(255,255,255,.07)', c2:'#7fd1a1'},
   {id:'sage', name:'Sage', bg:'#e6eee1', ink:'#1d3122', accent:'#3f7a4b', card:'#ffffff', soft:'rgba(63,122,75,.10)', c2:'#e0a458'},
   {id:'blush', name:'Blush', bg:'#f6e4de', ink:'#3a1d24', accent:'#c2405f', card:'#ffffff', soft:'rgba(194,64,95,.09)', c2:'#e3a33b'},
