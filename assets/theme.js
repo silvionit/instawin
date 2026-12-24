@@ -1,7 +1,7 @@
-// Light/dark toggle. Follows the system until the visitor picks, then remembers the choice.
+// Light/dark toggle. Starts in light mode and remembers the visitor's choice.
 (function () {
-  var root = document.documentElement, KEY = 'instawin-theme', mq = matchMedia('(prefers-color-scheme: dark)');
-  function current() { return root.dataset.theme || (mq.matches ? 'dark' : 'light'); }
+  var root = document.documentElement, KEY = 'instawin-theme';
+  function current() { return root.dataset.theme || 'light'; }
   function sync() {
     var m = current(); root.dataset.mode = m;
     document.querySelectorAll('.mode').forEach(function (b) {
@@ -15,6 +15,5 @@
     try { localStorage.setItem(KEY, next); } catch (err) {}
     sync(); document.dispatchEvent(new CustomEvent('instawin:theme'));
   });
-  mq.addEventListener('change', sync);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
 })();

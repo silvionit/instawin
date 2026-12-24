@@ -1,6 +1,7 @@
 /* InstaWin colours: Sunset (coral and violet).
-   Light and dark follow the system unless <html data-theme="light|dark"> is set by the toggle. */
-:root{color-scheme:light dark}
+   Light mode by default; the toggle sets <html data-theme="dark"> and remembers it. */
+/* Light by default; dark only when the visitor picks it. */
+:root{color-scheme:light}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 
