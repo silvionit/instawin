@@ -1,0 +1,21 @@
+/* InstaWin colours: Sunset (coral and violet).
+   Light mode by default; the toggle sets <html data-theme="dark"> and remembers it. */
+/* Light by default; dark only when the visitor picks it. */
+:root{color-scheme:light}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* Sunset: coral and violet */
+:root{
+  --bg:light-dark(#fffaf7,#1a0f1f);--ink:light-dark(#2a1430,#fbeef5);--grey:light-dark(#6e5a70,#bba5bd);
+  --line:light-dark(#f0e2dc,#3a2540);--field:light-dark(#fbefe9,#26172c);
+  --accent:light-dark(#d9364a,#ff7a7e);--accent-hover:light-dark(#b82a3d,#ff9497);--on-accent:light-dark(#ffffff,#2a1430);
+  --accent-bg:linear-gradient(90deg,light-dark(#e8434a,#ff7a7e),light-dark(#7b3fe4,#b28cff));
+  --hi:light-dark(#ffd9cf,#4a2358);--hi-ink:var(--ink);
+  --ok:light-dark(#0a7a3d,#4cc27f);--bad:light-dark(#c4183c,#ff6b81)}
+
+.mode{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;flex:none}
+.mode:hover{background:var(--field)}
+.mode svg{width:20px;height:20px}
+.mode .sun{display:none}
+:root[data-mode=dark] .mode .sun{display:block}:root[data-mode=dark] .mode .moon{display:none}
